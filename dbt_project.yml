@@ -1,0 +1,55 @@
+name: 'astrafy_bi_challenge'
+version: '1.0.0'
+config-version: 2
+
+profile: 'astrafy_bi_challenge'
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+
+target-path: "target"
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+seeds:
+  astrafy_bi_challenge:
+    +schema: raw
+
+# ---------------------------------------------------------------------------
+# Variables — centralized here so nothing is hardcoded inside model SQL.
+# Change a rule once, here, and every model that uses it picks it up.
+# ---------------------------------------------------------------------------
+
+vars:
+  analysis_year: 2026               # the year used by Exercises 1, 2, 3 and 6
+  extended_years: [2025, 2026]      # the years used by Exercise 4 (a list, not a single year)
+  segmentation_lookback_months: 12  # how many months back we look for prior orders (Exercise 5)
+  returning_max_prior_orders: 3     # 1 to 3 prior orders in the last 12 months -> "Returning"
+  new_max_prior_orders: 0           # 0 prior orders in the last 12 months -> "New"
+                                    # (anything above returning_max_prior_orders -> "VIP")
+
+# ---------------------------------------------------------------------------
+# How each layer gets built in BigQuery.
+# staging/intermediate = views (cheap, recalculated on each query)
+# marts = tables (physically stored, faster to read — this is what a
+# dashboard or LookML explore will query over and over)
+# ---------------------------------------------------------------------------
+
+models:
+  astrafy_bi_challenge:
+    +materialized: view      # default for the whole project
+
+    staging:
+      +materialized: view
+      +schema: staging       # creates a sub-dataset like dbt_dev_staging
+
+    intermediate:
+      +materialized: view
+      +schema: intermediate
+
+    marts:
+      +materialized: table   # overrides the default — marts are tables
+      +schema: marts

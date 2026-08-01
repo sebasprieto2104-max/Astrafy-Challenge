@@ -1,0 +1,61 @@
+version: 2
+
+sources:
+  - name: raw_astrafy
+    description: >
+      Raw e-commerce data provided for the Astrafy take-home challenge,
+      loaded from orders.csv and sales.csv (or seeded via dbt seed).
+    database: "{{ target.database }}"
+    schema: "{{ target.schema }}"
+    tables:
+      - name: orders
+        description: One row per order (order-level net sales).
+        columns:
+          - name: date_date
+            description: Order date.
+            tests:
+              - not_null
+          - name: customers_id
+            description: Customer identifier who placed the order.
+            tests:
+              - not_null
+          - name: orders_id
+            description: Unique order identifier (primary key).
+            tests:
+              - not_null
+              - unique
+          - name: net_sales
+            description: Total net sales amount for the order.
+            tests:
+              - not_null
+
+      - name: sales
+        description: One row per order line (order x product).
+        columns:
+          - name: date_date
+            description: Order date (same as parent order).
+            tests:
+              - not_null
+          - name: customer_id
+            description: Customer identifier.
+            tests:
+              - not_null
+          - name: order_id
+            description: >
+              Order identifier. Not tested as a relationship to orders,
+              because one known line has no matching parent order —
+              see the singular test that documents this.
+            tests:
+              - not_null
+          - name: products_id
+            description: Product identifier for this order line.
+            tests:
+              - not_null
+          - name: net_sales
+            description: Net sales amount for this product line.
+            tests:
+              - not_null
+          - name: qty
+            description: Quantity of the product purchased in this order line.
+            tests:
+              - not_null
