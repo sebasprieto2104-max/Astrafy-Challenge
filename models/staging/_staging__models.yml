@@ -1,0 +1,58 @@
+version: 2
+
+models:
+  - name: stg_orders
+    description: >
+      One row per order, cleaned and renamed from the raw `orders` source.
+      No aggregation or business logic applied.
+    columns:
+      - name: order_id
+        description: Unique identifier of the order. Primary key of this model.
+        tests:
+          - not_null
+          - unique
+      - name: customer_id
+        description: Identifier of the customer who placed the order.
+        tests:
+          - not_null
+      - name: order_date
+        description: Date the order was placed.
+        tests:
+          - not_null
+      - name: net_sales
+        description: Net sales amount for the order.
+        tests:
+          - not_null
+
+  - name: stg_sales
+    description: >
+      One row per order line (order x product), cleaned and renamed from the
+      raw `sales` source. No aggregation applied.
+    columns:
+      - name: order_id
+        description: >
+          Identifier of the parent order. One line has no matching row in
+          stg_orders — see the singular test that documents this (to be
+          added when we build the intermediate layer).
+        tests:
+          - not_null
+      - name: customer_id
+        description: Identifier of the customer for this order line.
+        tests:
+          - not_null
+      - name: product_id
+        description: Identifier of the product purchased in this order line.
+        tests:
+          - not_null
+      - name: order_date
+        description: Date the order was placed.
+        tests:
+          - not_null
+      - name: net_sales
+        description: Net sales amount for this product line.
+        tests:
+          - not_null
+      - name: quantity
+        description: Quantity of the product purchased in this order line.
+        tests:
+          - not_null
