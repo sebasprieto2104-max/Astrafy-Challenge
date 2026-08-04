@@ -103,4 +103,10 @@ documented dbt column.
 
 ## Part 3 — Dashboard design
 
-Delivered separately as a PDF per the submission guidelines.
+**Interactive Dashboard (live):**  
+https://sebasprieto2104-max.github.io/Astrafy-Challenge/dashboard.html
+
+The dashboard visualizes the marketing KPIs (revenue, orders, AOV, active customers,
+daily pulse, monthly trends, segment breakdown) and includes a bonus revenue forecast.
+The full design rationale — layout choices, KPI selection, and forecast methodology —
+is delivered as a PDF per the submission guidelines.
