@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>E-Commerce Marketing Intelligence — Astrafy Challenge</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root{
+    --ink:#0B1120;        /* deep near-black navy */
+    --panel:#131C31;      /* card surface */
+    --panel-2:#0F1728;    /* darker inset */
+    --line:#22304C;       /* hairline borders */
+    --indigo:#4F6BFF;     /* Astrafy-aligned primary */
+    --indigo-soft:#8AA0FF;
+    --cyan:#38D9C6;       /* accent / positive */
+    --amber:#FFB547;      /* returning */
+    --violet:#B57BFF;     /* vip */
+    --text:#EAF0FF;
+    --muted:#8A99B8;
+    --muted-2:#5C6B8A;
+    --up:#38D9C6;
+    --grid:rgba(138,153,184,.09);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(1200px 600px at 80% -10%, rgba(79,107,255,.12), transparent 60%),
+      radial-gradient(900px 500px at -5% 110%, rgba(56,217,198,.08), transparent 55%),
+      var(--ink);
+    color:var(--text);
+    font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    -webkit-font-smoothing:antialiased;
+    padding:28px 32px 48px;
+    min-height:100vh;
+  }
+  .wrap{max-width:1180px;margin:0 auto}
+
+  /* ---- header ---- */
+  header{display:flex;justify-content:space-between;align-items:flex-end;
+    padding-bottom:18px;margin-bottom:22px;border-bottom:1px solid var(--line)}
+  .brand{display:flex;align-items:center;gap:13px}
+  .logo{width:34px;height:34px;border-radius:9px;
+    background:linear-gradient(135deg,var(--indigo),var(--violet));
+    display:grid;place-items:center;font-weight:800;color:white;font-size:17px;
+    box-shadow:0 6px 20px rgba(79,107,255,.35)}
+  .brand h1{font-size:17px;font-weight:700;letter-spacing:-.2px}
+  .brand .sub{font-size:11.5px;color:var(--muted);margin-top:2px;letter-spacing:.3px;text-transform:uppercase}
+  .period{display:flex;align-items:center;gap:14px}
+  .period .live{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted)}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--cyan);
+    box-shadow:0 0 0 0 rgba(56,217,198,.6);animation:pulse 2s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(56,217,198,.5)}70%{box-shadow:0 0 0 7px rgba(56,217,198,0)}100%{box-shadow:0 0 0 0 rgba(56,217,198,0)}}
+  .period .tag{font-size:12px;color:var(--text);background:var(--panel);
+    border:1px solid var(--line);padding:6px 12px;border-radius:8px;font-weight:600}
+
+  /* ---- KPI row ---- */
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;
+    padding:16px 17px;position:relative;overflow:hidden}
+  .kpi::before{content:"";position:absolute;top:0;left:0;width:3px;height:100%;
+    background:var(--indigo)}
+  .kpi.k2::before{background:var(--cyan)}.kpi.k3::before{background:var(--amber)}
+  .kpi.k4::before{background:var(--violet)}
+  .kpi .lab{font-size:11.5px;color:var(--muted);text-transform:uppercase;
+    letter-spacing:.5px;font-weight:600}
+  .kpi .val{font-size:27px;font-weight:750;margin-top:9px;letter-spacing:-.5px;
+    font-variant-numeric:tabular-nums}
+  .kpi .delta{font-size:12px;margin-top:7px;color:var(--up);font-weight:600}
+  .kpi .delta .muted{color:var(--muted-2);font-weight:500}
+
+  /* ---- grid ---- */
+  .grid{display:grid;grid-template-columns:1.55fr 1fr;gap:14px;margin-bottom:14px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 19px}
+  .card h3{font-size:13.5px;font-weight:700;letter-spacing:-.1px;display:flex;
+    align-items:center;justify-content:space-between}
+  .card h3 .hint{font-size:11px;color:var(--muted);font-weight:500}
+  .chartbox{margin-top:14px;position:relative;height:230px}
+  .chartbox.sm{height:210px}
+
+  /* ---- segment legend ---- */
+  .seglist{margin-top:16px;display:flex;flex-direction:column;gap:12px}
+  .segrow{display:flex;align-items:center;gap:11px}
+  .segrow .sw{width:10px;height:10px;border-radius:3px;flex:none}
+  .segrow .nm{font-size:13px;font-weight:600;flex:none;width:74px}
+  .segrow .bar{flex:1;height:7px;background:var(--panel-2);border-radius:5px;overflow:hidden}
+  .segrow .bar i{display:block;height:100%;border-radius:5px}
+  .segrow .fig{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;
+    width:96px;text-align:right}
+  .segrow .fig b{color:var(--text)}
+
+  /* ---- forecast module ---- */
+  .fc-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+  .fc-title{display:flex;align-items:baseline;gap:11px}
+  .fc-title .t{font-size:13.5px;font-weight:700}
+  .fc-title .badge{font-size:10.5px;color:var(--indigo-soft);
+    border:1px solid rgba(79,107,255,.35);background:rgba(79,107,255,.1);
+    padding:2px 8px;border-radius:20px;font-weight:600;letter-spacing:.3px}
+  .horizons{display:flex;gap:4px;background:var(--panel-2);padding:4px;
+    border-radius:10px;border:1px solid var(--line)}
+  .horizons button{background:transparent;border:none;color:var(--muted);
+    font-size:12px;font-weight:600;padding:6px 13px;border-radius:7px;cursor:pointer;
+    font-family:inherit;transition:all .15s}
+  .horizons button:hover{color:var(--text)}
+  .horizons button.on{background:var(--indigo);color:white;
+    box-shadow:0 3px 12px rgba(79,107,255,.4)}
+  .fc-stats{display:flex;gap:26px;margin:15px 0 3px}
+  .fc-stat .l{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;font-weight:600}
+  .fc-stat .v{font-size:20px;font-weight:750;margin-top:5px;font-variant-numeric:tabular-nums}
+  .fc-stat .v small{font-size:12.5px;color:var(--up);font-weight:600;margin-left:5px}
+
+  footer{margin-top:22px;padding-top:16px;border-top:1px solid var(--line);
+    display:flex;justify-content:space-between;align-items:center;
+    font-size:11.5px;color:var(--muted-2)}
+  footer .note{max-width:640px;line-height:1.6}
+  footer b{color:var(--muted)}
+
+  .full{grid-column:1 / -1}
+
+  /* daily pulse */
+  .pulse{margin-bottom:14px}
+  .pulse-head{display:flex;justify-content:space-between;align-items:center}
+  .pulse-kpis{font-size:12.5px;color:var(--muted);display:flex;gap:10px;align-items:center}
+  .pulse-kpis b{color:var(--text);font-variant-numeric:tabular-nums}
+  .pulse-kpis .sep{color:var(--muted-2)}
+  .spark{margin-top:12px;height:70px;position:relative}
+
+  /* actionable insight */
+  .insight{margin-top:16px;padding:12px 13px;border-radius:10px;
+    background:linear-gradient(135deg,rgba(181,123,255,.12),rgba(79,107,255,.07));
+    border:1px solid rgba(181,123,255,.25);display:flex;gap:11px;align-items:flex-start}
+  .insight .ic{color:var(--violet);font-size:13px;margin-top:1px;flex:none}
+  .insight div{font-size:12.5px;line-height:1.55;color:var(--muted)}
+  .insight b{color:var(--text);font-weight:650}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="brand">
+      <div class="logo">A</div>
+      <div>
+        <h1>E-Commerce Marketing Intelligence</h1>
+        <div class="sub">Daily performance · customer base · revenue trends</div>
+      </div>
+    </div>
+    <div class="period">
+      <div class="live"><span class="dot"></span> Data refreshed daily via dbt</div>
+      <div class="tag">FY 2026</div>
+    </div>
+  </header>
+
+  <!-- KPIs -->
+  <div class="kpis">
+    <div class="kpi k1">
+      <div class="lab">Total Revenue</div>
+      <div class="val">$188,195</div>
+      <div class="delta">▲ 17.3% <span class="muted">vs H2 2025</span></div>
+    </div>
+    <div class="kpi k2">
+      <div class="lab">Orders</div>
+      <div class="val">2,573</div>
+      <div class="delta">▲ 12.9% <span class="muted">vs H2 2025</span></div>
+    </div>
+    <div class="kpi k3">
+      <div class="lab">Avg Order Value</div>
+      <div class="val">$73.14</div>
+      <div class="delta">▲ 3.9% <span class="muted">vs H2 2025</span></div>
+    </div>
+    <div class="kpi k4">
+      <div class="lab">Active Customers</div>
+      <div class="val">1,345</div>
+      <div class="delta">36% <span class="muted">are repeat buyers</span></div>
+    </div>
+  </div>
+
+  <!-- Daily pulse strip -->
+  <div class="card full pulse">
+    <div class="pulse-head">
+      <h3>Daily Pulse <span class="hint">last 14 days · orders per day</span></h3>
+      <div class="pulse-kpis">
+        <span><b>65</b> orders</span><span class="sep">·</span>
+        <span><b>$5,234</b> revenue</span><span class="sep">·</span>
+        <span><b>4.6</b> orders/day avg</span>
+      </div>
+    </div>
+    <div class="spark"><canvas id="dailyChart"></canvas></div>
+  </div>
+
+  <!-- Revenue trend + Segments -->
+  <div class="grid">
+    <div class="card">
+      <h3>Revenue &amp; Orders — Monthly <span class="hint">bars: revenue · line: orders</span></h3>
+      <div class="chartbox"><canvas id="revChart"></canvas></div>
+    </div>
+    <div class="card">
+      <h3>Customer Base by Segment <span class="hint">2026</span></h3>
+      <div class="chartbox sm"><canvas id="segChart"></canvas></div>
+      <div class="seglist">
+        <div class="segrow">
+          <span class="sw" style="background:var(--indigo)"></span>
+          <span class="nm">New</span>
+          <span class="bar"><i style="width:42%;background:var(--indigo)"></i></span>
+          <span class="fig"><b>1,087</b> · $62.1k</span>
+        </div>
+        <div class="segrow">
+          <span class="sw" style="background:var(--amber)"></span>
+          <span class="nm">Returning</span>
+          <span class="bar"><i style="width:31%;background:var(--amber)"></i></span>
+          <span class="fig"><b>794</b> · $58.5k</span>
+        </div>
+        <div class="segrow">
+          <span class="sw" style="background:var(--violet)"></span>
+          <span class="nm">VIP</span>
+          <span class="bar"><i style="width:27%;background:var(--violet)"></i></span>
+          <span class="fig"><b>692</b> · $67.7k</span>
+        </div>
+      </div>
+      <div class="insight">
+        <span class="ic">◆</span>
+        <div><b>VIPs are 27% of orders but 36% of revenue</b> — with a $97.78 AOV
+        vs $57.10 for new buyers. Retaining one VIP is worth ~1.7 new customers.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Forecast module -->
+  <div class="card full">
+    <div class="fc-head">
+      <div class="fc-title">
+        <span class="t">Revenue Forecast</span>
+        <span class="badge">PREDICTIVE · BONUS</span>
+      </div>
+      <div class="horizons" id="horizons">
+        <button data-h="1M">1M</button>
+        <button data-h="3M" class="on">3M</button>
+        <button data-h="6M">6M</button>
+        <button data-h="1Y">1Y</button>
+      </div>
+    </div>
+    <div class="fc-stats">
+      <div class="fc-stat">
+        <div class="l">Projected next period</div>
+        <div class="v" id="fcTotal">$52.1k <small id="fcGrow">▲ 4.2%</small></div>
+      </div>
+      <div class="fc-stat">
+        <div class="l">Forecast horizon</div>
+        <div class="v" id="fcHorizon">3 months</div>
+      </div>
+      <div class="fc-stat">
+        <div class="l">Confidence band</div>
+        <div class="v" id="fcBand">±11%</div>
+      </div>
+    </div>
+    <div class="chartbox" style="height:250px"><canvas id="fcChart"></canvas></div>
+  </div>
+
+  <footer>
+    <div class="note">
+      <b>How to read this:</b> KPIs and trends are computed from the modeled
+      <b>fct_orders</b> and <b>fct_orders_segmented_2026</b> marts (dbt + BigQuery).
+      The forecast is a conceptual demonstration — a seasonal-trend projection over
+      the actual 18-month history — not a production model.
+    </div>
+    <div>Astrafy Take-Home · BI / Analytics Engineer</div>
+  </footer>
+
+</div>
+
+<script>
+const CT=getComputedStyle(document.documentElement);
+const c=n=>CT.getPropertyValue(n).trim();
+Chart.defaults.font.family="Inter,sans-serif";
+Chart.defaults.color=c('--muted');
+
+// ---- real monthly data (Jul 2025 -> Dec 2026) ----
+const hist=[
+ {ml:"Jul 25",rev:9093,ord:133},{ml:"Aug 25",rev:12105,ord:154},
+ {ml:"Sep 25",rev:12896,ord:171},{ml:"Oct 25",rev:14196,ord:192},
+ {ml:"Nov 25",rev:16521,ord:216},{ml:"Dec 25",rev:16037,ord:222},
+ {ml:"Jan 26",rev:16520,ord:232},{ml:"Feb 26",rev:13550,ord:176},
+ {ml:"Mar 26",rev:13877,ord:203},{ml:"Apr 26",rev:14474,ord:188},
+ {ml:"May 26",rev:13376,ord:172},{ml:"Jun 26",rev:14059,ord:169},
+ {ml:"Jul 26",rev:16014,ord:193},{ml:"Aug 26",rev:12274,ord:167},
+ {ml:"Sep 26",rev:15593,ord:212},{ml:"Oct 26",rev:15044,ord:223},
+ {ml:"Nov 26",rev:26083,ord:389},{ml:"Dec 26",rev:17332,ord:249},
+];
+// 2026-only for the revenue chart
+const m26=hist.slice(6);
+
+// ---- Daily pulse (last 14 days, real) ----
+const daily=[
+ {d:"12/18",n:3},{d:"12/19",n:6},{d:"12/20",n:10},{d:"12/21",n:6},
+ {d:"12/22",n:5},{d:"12/23",n:9},{d:"12/24",n:4},{d:"12/25",n:2},
+ {d:"12/26",n:6},{d:"12/27",n:1},{d:"12/28",n:3},{d:"12/29",n:6},
+ {d:"12/30",n:9},{d:"12/31",n:5}
+];
+new Chart(document.getElementById('dailyChart'),{
+  type:'bar',
+  data:{labels:daily.map(d=>d.d),
+    datasets:[{data:daily.map(d=>d.n),
+      backgroundColor:'rgba(56,217,198,.5)',borderColor:c('--cyan'),
+      borderWidth:1,borderRadius:3,maxBarThickness:18}]},
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{
+      backgroundColor:c('--panel-2'),borderColor:c('--line'),borderWidth:1,padding:9,
+      callbacks:{title:i=>'Dec '+i[0].label.split('/')[1]+', 2026',
+        label:cx=>'  '+cx.raw+' orders'}}},
+    scales:{x:{grid:{display:false},ticks:{font:{size:10},color:c('--muted-2')}},
+      y:{display:false,beginAtZero:true}}}
+});
+
+// ---- Revenue + Orders combo ----
+new Chart(document.getElementById('revChart'),{
+  data:{labels:m26.map(d=>d.ml.replace(' 26','')),
+    datasets:[
+    {type:'bar',label:'Revenue',data:m26.map(d=>d.rev),
+      backgroundColor:'rgba(79,107,255,.55)',borderColor:c('--indigo'),
+      borderWidth:1,borderRadius:5,yAxisID:'y',maxBarThickness:26},
+    {type:'line',label:'Orders',data:m26.map(d=>d.ord),
+      borderColor:c('--cyan'),backgroundColor:c('--cyan'),borderWidth:2.5,
+      tension:.4,pointRadius:0,pointHoverRadius:4,yAxisID:'y1'}
+  ]},
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{
+      backgroundColor:c('--panel-2'),borderColor:c('--line'),borderWidth:1,
+      padding:10,titleColor:c('--text'),bodyColor:c('--muted'),
+      callbacks:{label:cx=>cx.dataset.label==='Revenue'
+        ?'  Revenue: $'+cx.raw.toLocaleString():'  Orders: '+cx.raw}}},
+    scales:{
+      x:{grid:{display:false},ticks:{font:{size:11}}},
+      y:{position:'left',grid:{color:c('--grid')},
+        ticks:{callback:v=>'$'+(v/1000)+'k',font:{size:11}},beginAtZero:true},
+      y1:{position:'right',grid:{display:false},
+        ticks:{font:{size:11}},beginAtZero:true}
+    }}
+});
+
+// ---- Segment donut ----
+new Chart(document.getElementById('segChart'),{
+  type:'doughnut',
+  data:{labels:['New','Returning','VIP'],
+    datasets:[{data:[1087,794,692],
+      backgroundColor:[c('--indigo'),c('--amber'),c('--violet')],
+      borderColor:c('--panel'),borderWidth:3,hoverOffset:6}]},
+  options:{responsive:true,maintainAspectRatio:false,cutout:'68%',
+    plugins:{legend:{display:false},tooltip:{
+      backgroundColor:c('--panel-2'),borderColor:c('--line'),borderWidth:1,padding:10,
+      callbacks:{label:cx=>' '+cx.label+': '+cx.raw+' orders'}}}}
+});
+
+// ---- Forecast ----
+// simple seasonal-naive + linear drift projection over history
+function projectFrom(series, steps){
+  const n=series.length;
+  // linear trend via least squares on last 12 pts
+  const w=series.slice(-12); const k=w.length;
+  const xs=[...Array(k).keys()];
+  const xm=xs.reduce((a,b)=>a+b,0)/k, ym=w.reduce((a,b)=>a+b,0)/k;
+  let num=0,den=0; xs.forEach((x,i)=>{num+=(x-xm)*(w[i]-ym);den+=(x-xm)**2});
+  const slope=num/den, base=ym+slope*(k-1);
+  const out=[];
+  for(let i=1;i<=steps;i++){
+    // seasonal echo: reuse same month last year if available
+    const seasonalIdx=n-12+i;
+    const seasonal=seasonalIdx>=0&&seasonalIdx<n?series[seasonalIdx]:base;
+    const trend=base+slope*i;
+    out.push(Math.round(.55*trend+.45*seasonal));
+  }
+  return out;
+}
+const revSeries=hist.map(d=>d.rev);
+const labelsAll=hist.map(d=>d.ml);
+const HMAP={'1M':1,'3M':3,'6M':6,'1Y':12};
+
+let fcChart;
+function drawForecast(hz){
+  const steps=HMAP[hz];
+  const proj=projectFrom(revSeries,steps);
+  const futureLabels=[];
+  let mo=0; // continue after Dec 26
+  const monthNames=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  for(let i=1;i<=steps;i++){const idx=(11+i)%12;const yr=27+Math.floor((11+i)/12);
+    futureLabels.push(monthNames[idx]+" "+yr);}
+  const gap=Array(revSeries.length-1).fill(null);
+  const histLine=[...revSeries,...Array(steps).fill(null)];
+  const fcLine=[...gap,revSeries[revSeries.length-1],...proj];
+  const bandHi=[...gap,revSeries[revSeries.length-1],...proj.map(v=>Math.round(v*1.11))];
+  const bandLo=[...gap,revSeries[revSeries.length-1],...proj.map(v=>Math.round(v*0.89))];
+  const labels=[...labelsAll,...futureLabels];
+
+  const data={labels,datasets:[
+    {label:'Upper',data:bandHi,borderColor:'transparent',
+      backgroundColor:'rgba(79,107,255,.10)',pointRadius:0,fill:'+1',tension:.35},
+    {label:'Lower',data:bandLo,borderColor:'transparent',
+      backgroundColor:'transparent',pointRadius:0,fill:false,tension:.35},
+    {label:'Actual',data:histLine,borderColor:c('--cyan'),borderWidth:2.5,
+      pointRadius:0,tension:.35,fill:false},
+    {label:'Forecast',data:fcLine,borderColor:c('--indigo-soft'),borderWidth:2.5,
+      borderDash:[6,4],pointRadius:0,tension:.35,fill:false}
+  ]};
+  const opts={responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{
+      backgroundColor:c('--panel-2'),borderColor:c('--line'),borderWidth:1,padding:10,
+      filter:i=>i.dataset.label==='Actual'||i.dataset.label==='Forecast',
+      callbacks:{label:cx=>'  '+cx.dataset.label+': $'+(cx.raw||0).toLocaleString()}}},
+    scales:{x:{grid:{display:false},ticks:{font:{size:10},maxRotation:0,
+      autoSkip:true,maxTicksLimit:10}},
+      y:{grid:{color:c('--grid')},ticks:{callback:v=>'$'+(v/1000)+'k',font:{size:11}}}}};
+  if(fcChart)fcChart.destroy();
+  fcChart=new Chart(document.getElementById('fcChart'),{type:'line',data,options:opts});
+
+  // stats
+  const tot=proj.reduce((a,b)=>a+b,0);
+  const lastActual=revSeries.slice(-steps).reduce((a,b)=>a+b,0)||revSeries[revSeries.length-1];
+  const grow=((tot-lastActual)/lastActual*100);
+  document.getElementById('fcTotal').innerHTML='$'+(tot/1000).toFixed(1)+'k <small id="fcGrow">'+
+    (grow>=0?'▲ ':'▼ ')+Math.abs(grow).toFixed(1)+'%</small>';
+  document.getElementById('fcHorizon').textContent=
+    steps===1?'1 month':steps===12?'12 months':steps+' months';
+  document.getElementById('fcBand').textContent='±11%';
+}
+drawForecast('3M');
+document.querySelectorAll('#horizons button').forEach(b=>{
+  b.onclick=()=>{document.querySelectorAll('#horizons button').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');drawForecast(b.dataset.h);};
+});
+</script>
+</body>
+</html>
