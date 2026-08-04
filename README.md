@@ -97,10 +97,16 @@ dbt test
 
 ## Part 2 — LookML
 
-See `lookml/` (to be added). Built directly on `fct_orders_segmented_2026`
-and `fct_orders`, so every dimension/measure maps 1:1 to a tested,
-documented dbt column.
-
+See `lookml/` for the full LookML semantic layer. Built directly on
+`fct_orders_segmented_2026` and `fct_orders`, so every dimension/measure
+maps 1:1 to a tested, documented dbt column. The project contains a
+`model.lkml` (connection, constants, two explores), a `manifest.lkml`
+(project declaration), and three views under `lookml/views/`:
+`orders_common.view.lkml` (shared base via `extension: required`),
+`fct_orders.view.lkml`, and `fct_orders_segmented_2026.view.lkml`.
+GenAI-readiness implemented via `hidden: yes` on technical identifiers,
+`description` fields with full business context, and explicit per-segment
+measures so Conversational Analytics never has to guess filter logic.
 ## Part 3 — Dashboard design
 
 **Interactive Dashboard (live):**  
